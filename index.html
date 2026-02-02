@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+<title>Facebook Stylish Post Maker | Color Text & Font Generator</title>
+<meta name="description" content="The ultimate tool to create stylish, colorful posts for Facebook and Instagram. No character limits, custom gradients, and unique font styles.">
+<link rel="canonical" href="https://www.fbpostmaker.com/" />
+
+    <style>
+@font-face {
+  font-family: "Twemoji Country Flags";
+  unicode-range: U+1F1E6-1F1FF, U+1F3F4, U+E0062-E007A, U+E007F;
+  src: url("https://cdn.jsdelivr.net/npm/country-flag-emoji-polyfill@0.1/dist/TwemojiCountryFlags.woff2") format("woff2");
+}
+body, #postPreview, textarea {
+  font-family: "Twemoji Country Flags", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+}
+
+        :root { --fb-blue: #1877f2; --fb-bg: #f0f2f5; }
+        body { font-family: "Twemoji Country Flags", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; margin: 0; padding: 0; background: var(--fb-bg); color: #1c1e21; }
+        
+        .container { max-width: 825px; margin: 20px auto; padding: 20px; background: white; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        
+        h1 { margin-top: 0; text-align: center; font-size: 34px; color: var(--fb-blue); margin-bottom: 15px; }
+        h2 { border-bottom: 2px solid #eee; padding-bottom: 10px; margin-top: 30px; font-size: 1.5rem; }
+        h3 { margin-bottom: 5px; font-size: 1.1rem; color: #0056b3; margin-top: 15px; }
+
+        .main-layout { display: grid; grid-template-columns: 1fr 240px; gap: 20px; }
+        
+        @media (max-width: 750px) { 
+            .main-layout { display: flex; flex-direction: column; } 
+            .editor-side { order: 1; }
+            .settings-side { order: 2; }
+            .faq-section { order: 3; }
+        }
+
+        label { display: block; margin-top: 10px; font-weight: 600; font-size: 12px; color: #4b4f56; }
+        textarea { 
+    /* Add this specific font-family line */
+    font-family: "Twemoji Country Flags", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; 
+    
+    width: 100%; 
+    min-height: 100px; 
+    padding: 10px; 
+    box-sizing: border-box; 
+    border: 1px solid #dddfe2; 
+    border-radius: 6px; 
+    font-size: 15px; 
+    margin-bottom: 10px; 
+}
+
+        #postPreview {
+            font-family: "Twemoji Country Flags", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
+            font-variant-ligatures: normal !important;
+            font-feature-settings: "liga" 1, "clig" 1, "calt" 1 !important;
+        }
+        
+        .controls-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: #f7f8fa; padding: 10px; border-radius: 8px; border: 1px solid #e5e7eb; }
+        .full-width { grid-column: span 2; }
+        
+        select, input[type="number"], input[type="color"], input[type="file"], input[type="range"] { padding: 4px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; width: 100%; }
+        select, input[type="number"], input[type="color"] { height: 30px; }
+
+        .theme-bank { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; margin-bottom: 12px; justify-content: space-between; }
+        .theme-swatch { width: 35px; height: 35px; border-radius: 50%; cursor: pointer; border: 2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.15); transition: transform 0.2s; }
+        .theme-swatch:hover { transform: scale(1.1); border-color: var(--fb-blue); }
+
+        #postPreview { 
+            position: relative;
+            margin-top: 5px; padding: 40px 25px; border-radius: 10px; color: #fff; 
+            line-height: 1.2; width: 100%; min-height: 320px; 
+            box-sizing: border-box; word-break: break-word; white-space: pre-wrap; 
+            display: flex; box-shadow: 0 8px 20px rgba(0,0,0,0.1); overflow: hidden;
+            z-index: 1; transition: min-height 0.3s ease;
+            font-size: 28px; 
+        }
+
+        #postPreview::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, var(--overlay-opacity, 0));
+            z-index: -1;
+        }
+
+        .toggle-group { display: flex; gap: 4px; margin-top: 5px; }
+        .toggle-group label { margin: 0; background: #fff; border: 1px solid #ddd; padding: 6px; border-radius: 4px; cursor: pointer; flex: 1; text-align: center; font-size: 12px; }
+        .toggle-group input { display: none; }
+        .toggle-group input:checked + span { color: var(--fb-blue); font-weight: bold; }
+
+        button { padding: 10px 15px; font-size: 14px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; }
+        #downloadBtn { background-color: #42b72a; color: #fff; width: 100%; margin-top: 15px; }
+        #downloadBtn:disabled { background-color: #ccd0d5; cursor: not-allowed; }
+
+        #emojiPickerContainer { position: absolute; z-index: 1000; display: none; margin-top: 10px; right: 0; }
+        .faq-section { margin-top: 30px; line-height: 1.6; color: #606770; font-size: 14px; }
+
+        .rainbow-text-label {
+            background: linear-gradient(to right, #ff0000, #ff7f00, #ffff00, #00ff00, #0000ff, #4b0082, #8f00ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: bold;
+        }
+
+        .emoji-char {
+            -webkit-text-fill-color: initial !important;
+            background-clip: border-box !important;
+            -webkit-background-clip: border-box !important;
+            background: none !important;
+            display: inline !important;
+        }
+
+        img.emoji {
+            height: 1em;
+            width: 1em;
+            margin: 0 .05em 0 .1em;
+            vertical-align: -0.1em;
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/twemoji@14.0.2/dist/twemoji.min.js"></script>
+</head>
+<body>
+
+<main class="container">
+    <h1>Facebook & Instagram Stylish Color Post Generator</h1>
+    
+    <div class="main-layout">
+        <div class="editor-side">
+            <textarea id="postText" placeholder="Write or Copy/Paste your long post here to generate fancy text..."></textarea>
+            <div id="postPreview">Your stylish post preview will appear here...</div>
+            <button id="downloadBtn" disabled>Download PNG Image</button>
+        </div>
+
+        <div class="settings-side">
+            <button id="emojiToggle" style="width:100%; background:#e4e6eb; color:#050505; margin-bottom:10px;">😊 Add Emojis</button>
+            <div id="emojiPickerContainer"></div>
+
+            <label>Upload Background Image</label>
+            <input type="file" id="imageUpload" accept="image/*">
+            <button id="resetBg" style="font-size: 10px; margin-top:5px; width:100%; background:#eee;">Remove Image</button>
+
+            <label for="overlayOpacity">Dark Overlay: <span id="opacityVal">0</span>%</label>
+            <input type="range" id="overlayOpacity" min="0" max="90" value="0" step="5">
+
+            <label>Professional Themes</label>
+            <div class="theme-bank">
+                <div class="theme-swatch" style="background: linear-gradient(135deg, #833ab4, #fd1d1d);" onclick="setTheme('#833ab4', '#fd1d1d', 'diagonal')"></div>
+                <div class="theme-swatch" style="background: linear-gradient(180deg, #1e3c72, #2a5298);" onclick="setTheme('#1e3c72', '#2a5298', 'vertical')"></div>
+                <div class="theme-swatch" style="background: linear-gradient(90deg, #00b09b, #96c93d);" onclick="setTheme('#00b09b', '#96c93d', 'horizontal')"></div>
+                <div class="theme-swatch" style="background: linear-gradient(135deg, #ff9966, #ff5e62);" onclick="setTheme('#ff9966', '#ff5e62', 'diagonal')"></div>
+                <div class="theme-swatch" style="background: linear-gradient(180deg, #000000, #434343);" onclick="setTheme('#000000', '#434343', 'vertical')"></div>
+            </div>
+
+            <div class="controls-grid">
+                <div class="full-width">
+                    <label for="bgType">Background Style</label>
+                    <select id="bgType"><option value="solid">Solid</option><option value="vertical">Vertical</option><option value="horizontal">Horizontal</option><option value="diagonal" selected>Diagonal</option></select>
+                </div>
+                <div><label for="bgColor">BG Color 1</label><input type="color" id="bgColor" value="#833ab4"></div>
+                <div><label for="bgColor2">BG Color 2</label><input type="color" id="bgColor2" value="#fd1d1d"></div>
+
+                <div class="full-width">
+                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; background: #fff; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                        <input type="checkbox" id="rainbowToggle">
+                        <span class="rainbow-text-label" style="font-size: 13px;">🌈 Rainbow Text Mode</span>
+                    </label>
+                </div>
+
+                <div class="full-width">
+                    <label>Text Format</label>
+                    <div class="toggle-group">
+                        <label><input type="checkbox" id="boldToggle"><span>B</span></label>
+                        <label><input type="checkbox" id="italicToggle"><span>I</span></label>
+                        <label><input type="checkbox" id="underlineToggle"><span>U</span></label>
+                        <label><input type="checkbox" id="strikeToggle"><span>S</span></label>
+                    </div>
+                </div>
+
+                <div><label for="fontSize">Text Size</label><input type="number" id="fontSize" value="28"></div>
+                <div>
+                    <label for="textAlign">Align</label>
+                    <select id="textAlign">
+                        <option value="flex-start|flex-start">Top Left</option>
+                        <option value="flex-start|center">Top Center</option>
+                        <option value="flex-start|flex-end">Top Right</option>
+                        <option value="center|flex-start">Center Left</option>
+                        <option value="center|center" selected>Center Center</option>
+                        <option value="center|flex-end">Center Right</option>
+                        <option value="flex-end|flex-start">Bottom Left</option>
+                        <option value="flex-end|center">Bottom Center</option>
+                        <option value="flex-end|flex-end">Bottom Right</option>
+                    </select>
+                </div>
+
+                <div class="full-width">
+                    <label for="textGradType">Text Gradient</label>
+                    <select id="textGradType"><option value="none" selected>None</option><option value="vertical">Vertical</option><option value="horizontal">Horizontal</option></select>
+                </div>
+                <div><label for="textColor">Txt Color 1</label><input type="color" id="textColor" value="#ffffff"></div>
+                <div><label for="textGradColor2">Txt Color 2</label><input type="color" id="textGradColor2" value="#ffff00"></div>
+
+                <div class="full-width"><label for="fontFamily">Font Style</label>
+                    <select id="fontFamily">
+                        <optgroup label="Sans-Serif">
+                            <option value="Arial, sans-serif">Arial</option>
+                            <option value="'Helvetica Neue', Helvetica, sans-serif">Helvetica</option>
+                            <option value="'Segoe UI', Roboto, sans-serif">Segoe UI</option>
+                            <option value="Verdana, Geneva, sans-serif">Verdana</option>
+                            <option value="Tahoma, Geneva, sans-serif">Tahoma</option>
+                            <option value="'Trebuchet MS', sans-serif">Trebuchet MS</option>
+                        </optgroup>
+                        <optgroup label="Serif">
+                            <option value="Georgia, serif">Georgia</option>
+                            <option value="'Times New Roman', Times, serif">Times New Roman</option>
+                            <option value="'Palatino Linotype', 'Book Antiqua', Palatino, serif">Palatino</option>
+                            <option value="Garamond, serif">Garamond</option>
+                            <option value="'Bookman Old Style', serif">Bookman</option>
+                        </optgroup>
+                        <optgroup label="Script">
+                            <option value="'Brush Script MT', cursive">Brush Script</option>
+                            <option value="'Lucida Handwriting', cursive">Lucida Handwriting</option>
+                            <option value="Apple Chancery, cursive">Apple Chancery</option>
+                        </optgroup>
+                        <optgroup label="Display">
+                            <option value="Impact, Charcoal, sans-serif">Impact</option>
+                            <option value="'Copperplate', serif">Copperplate</option>
+                            <option value="'Papyrus', fantasy">Papyrus</option>
+                            <option value="'Arial Black', sans-serif">Arial Black</option>
+                        </optgroup>
+                        <optgroup label="Handwritten">
+                            <option value="'Comic Sans MS', cursive">Comic Sans</option>
+                            <option value="'Segoe Print', cursive">Segoe Print</option>
+                            <option value="'Segoe Script', cursive">Segoe Script</option>
+                        </optgroup>
+                        <optgroup label="Monospaced">
+                            <option value="'Courier New', Courier, monospace">Courier New</option>
+                            <option value="'Lucida Console', Monaco, monospace">Lucida Console</option>
+                            <option value="'Consolas', monospace">Consolas</option>
+                        </optgroup>
+                    </select>
+                </div>
+                <div><label for="lineHeight">Line Height</label><input type="number" id="lineHeight" value="1.2" step="0.1"></div>
+                <div><label for="letterSpacing">Spacing</label><input type="number" id="letterSpacing" value="0" step="0.5"></div>
+            </div>
+        </div>
+
+                <section class="faq-section" style="grid-column: 1 / span 2;">
+            <h2>The Ultimate Facebook & Instagram Fancy Text Generator</h2>
+            <p>Stand out on social media with our all-in-one <b>facebook stylish name generator</b> and <b>instagram font generator</b>. Whether you need a <b>facebook stylish text generator</b> for your profile or an <b>instagram fancy text generator</b> for your stories, our tool provides unlimited creative freedom.</p>
+
+            <div class="faq-item">
+                <h3>Professional Facebook Stylish Post Maker</h3>
+                <p>Unlike the standard app, our <b>facebook text formatter</b> and <b>facebook stylish text generator</b> have no character limit. This allows you to create long posts that stand out in the newsfeed. It also serves as a <b>facebook bold text generator</b> to emphasize your most important points.</p>
+            </div>
+            
+            <div class="faq-item">
+                <h3>Facebook Color Post Maker & Rainbow Text</h3>
+                <p>Use our <b>facebook color post editor</b> to choose solid colors or stunning gradients. Our <b>facebook rainbow text generator</b> feature allows you to customize background and text colors to create a <b>rainbow social media post</b>. You can also use the <b>facebook text color changer</b> to move beyond plain black and white text.</p>
+            </div>
+
+            <div class="faq-item">
+                <h3>Stylish Bios for Instagram</h3>
+                <p>Level up your branding with our <b>instagram stylish text generator</b> and <b>instagram bold text generator</b>. Use our <b>instagram bio stylish text</b> features to craft a professional <b>instagram fancy text</b> layout that grabs attention immediately. Our <b>instagram text formatter</b> ensures your <b>instagram colorful post maker</b> designs look perfect every time.</p>
+            </div>
+
+            <div class="faq-item">
+                <h3>Frequently Asked Questions</h3>
+                <p><b>How do I create colored text posts on Facebook or Instagram?</b> Use our <b>facebook color post maker</b> to design your message with custom fonts, colors, and backgrounds. It's basically a <b>facebook color text generator</b> that lets you produce stylish colored text beyond the plain defaults. Once you're happy with your design, just download the PNG image and upload it to Facebook or Instagram. This approach acts as a <b>facebook text formatter</b>, letting you post creative text styles that normally wouldn't be possible through the standard app. Keep in mind Facebook itself doesn't offer a native "color text" option, so using this image generator is the way to get that colorful effect on your posts.</p>
+                <p><b>Is there a character limit for the Facebook stylish post maker?</b> Nope - our <b>facebook stylish text generator</b> imposes no character limit. You can create a long Facebook post (even a whole story if you want) and it will generate just fine. The text size automatically adjusts to fit the image, so feel free to write as much as you need. Go ahead and craft those long posts that truly stand out in the newsfeed!</p>
+                <p><b>Can I use colorful backgrounds for longer texts?</b> Yes! Unlike Facebook's built-in color background feature (which limits you to short sentences), our <b>facebook color post maker</b> has <b>no character limit</b> for text. You can write full paragraphs or long announcements over your chosen background – basically, it's a full color background Facebook post with as much content as you want. You can even select custom gradient backgrounds beyond Facebook's default gradient color options, so your long-form post looks truly unique. The text will automatically adjust in size to fit the layout, making this perfect for long-form content creators.</p>
+                <p><b>Can I really choose any text color I want?</b> Absolutely! Unlike Facebook's basic post editor, our <b>facebook post designer</b> lets you pick any text color, size, or spacing you want. You have a full color palette at your disposal – essentially a <b>facebook font color changer</b> that acts like a custom <b>color font for facebook</b>. You can also apply text formatting like bold, italic, or underline with a click. And if one color isn't enough, gradient text is an option too!</p>
+                <p><b>Is it possible to position two text sections at the top and bottom of an image?</b> Yes, it's possible. We recommend adding your first text at the top of the image and downloading it as a PNG. Then upload that image back into the tool and place your second text at the bottom. In this way, you're essentially layering or <b>superimposing text on images</b> in two steps. Voila – now you have one image with text at both the top and bottom!</p>
+                <p><b>Can I add emojis and symbols to my post?</b> Definitely! The tool fully supports emojis 😃 and other symbols. Just click the "Add Emojis" button to open the picker and insert whatever you like. Your chosen emojis will appear in the design just like text, so you can create a true <b>facebook emoji post</b> full of personality. Emojis and fancy symbols are a great way to make your post more fun and engaging for your friends!</p>
+                <p><b>Can I upload my own images as a background?</b> Yes, you can <b>upload images</b> from your device to use as a custom background. The tool has an "Upload Background Image" option where you can choose any picture you like. Once uploaded, your text will appear on top of the image. This allows you to <b>superimpose text on images</b> – perfect for making quote graphics, memes, or adding captions to your own photos. Using your own background can make your Facebook post or Instagram story even more personal and creative!</p>
+                <p><b>How is this tool different from the Facebook post editor?</b> Think of our tool as an advanced version of Facebook's built-in post editor. It runs outside the Facebook app, so you're not restricted by the usual design limitations. In fact, it acts like a <b>facebook post formatter</b> with extra powers – no text length limit, a huge range of font colors (and gradients), and fun options like rainbow text and emojis. The final output is an image that you upload to Facebook as a post. While the default editor only lets you do plain text or short background posts, this <b>facebook creator tool</b> gives you total creative freedom for designing your posts.</p>
+                <p><b>Is this tool faster than using Canva for Facebook posts?</b> In many cases, yes – especially for text-centric posts. Canva is powerful, but it can be overkill when you just want to quickly make a stylish text image. Our tool is more specialized, so it's quicker and more straightforward for creating a Facebook post with colorful text or backgrounds. You don't need to start from scratch or sift through complex templates. Just type your text, pick your colors or theme, and you're done in seconds. It's like a one-step Facebook post maker, whereas in Canva you might spend much longer tweaking designs. If you want to whip up a stylish post fast, this is a great faster alternative to Canva.</p>
+                <p><b>How can I make my Facebook posts more interactive or engaging?</b> Bright, colorful posts tend to stand out in the feed, often leading to more likes, comments, and shares. These eye-catching designs make for more <b>interactive facebook posts</b>, encouraging people to stop scrolling and engage. While the image itself isn't interactive in a technical sense (people can't click or copy text in it), the unique look of a fancy text post makes it fun for your audience. Many users find that a creative visual post sparks more engagement than a plain text update.</p>
+                <p><b>Who can benefit from this fancy text generator?</b> Honestly, anyone who posts on social media! It's perfect for Facebook and Instagram content creators, social media managers, marketers, or even small business owners who want to make their posts pop. You can quickly craft eye-catching Facebook post designs without needing professional design skills. Think of it as a productivity booster – a handy <b>facebook post maker</b> and <b>social media post generator</b> that saves you time. Whether you're spicing up personal status updates, creating promotional graphics, or brainstorming engaging posts for your audience, this tool helps you get the job done faster and with more creativity.</p>
+                <p><b>Is this tool only for Facebook and Instagram?</b> Not at all! While we focus on Facebook and Instagram, you can use the images you create on any platform that supports pictures. It's basically a <b>social media color text generator</b> you can use anywhere. For example, you can tweet your design on Twitter, share it on LinkedIn, or pin it on Pinterest – anywhere you can upload an image, you're good to go. In short, you're not limited to just Facebook and Instagram.</p>
+                <p><b>How do I create colorful text or gradient backgrounds on Instagram?</b> Instagram doesn't natively support fancy text posts like Facebook's backgrounds, but you can easily use our generator to get around that. It works like an <b>instagram color text generator</b> – you design your text with any colors or gradients you want, save the image, and then post it on Instagram as a story or regular image post. You could even use these designs as eye-catching title cards for Instagram Reels or Stories. Essentially, any <b>instagram color background</b> or <b>instagram color gradient</b> effect you want for text can be achieved with this tool and shared as an image.</p>
+            </div>
+
+        </section>
+
+    </div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dom-to-image/2.6.0/dom-to-image.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/emoji-mart@5.6.0/dist/browser.js" defer></script>
+
+<script>
+    const postText = document.getElementById('postText');
+    const postPreview = document.getElementById('postPreview');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const bgColor = document.getElementById('bgColor');
+    const bgColor2 = document.getElementById('bgColor2');
+    const bgType = document.getElementById('bgType');
+    const imageUpload = document.getElementById('imageUpload');
+    const overlayOpacity = document.getElementById('overlayOpacity');
+    const rainbowToggle = document.getElementById('rainbowToggle');
+
+    let uploadedImage = null;
+
+    function setTheme(c1, c2, type) {
+        bgColor.value = c1;
+        bgColor2.value = c2;
+        bgType.value = type;
+        uploadedImage = null;
+        postPreview.style.minHeight = '320px';
+        updatePreview();
+    }
+
+    function updatePreview() {
+        const text = postText.value;
+        if (uploadedImage) {
+            postPreview.style.backgroundImage = `url(${uploadedImage})`;
+            postPreview.style.backgroundSize = 'contain';
+            postPreview.style.backgroundRepeat = 'no-repeat';
+            postPreview.style.backgroundPosition = 'center';
+        } else {
+            postPreview.style.backgroundImage = 'none';
+            let bg = bgColor.value;
+            if (bgType.value === 'vertical') bg = `linear-gradient(180deg, ${bgColor.value}, ${bgColor2.value})`;
+            else if (bgType.value === 'horizontal') bg = `linear-gradient(90deg, ${bgColor.value}, ${bgColor2.value})`;
+            else if (bgType.value === 'diagonal') bg = `linear-gradient(135deg, ${bgColor.value}, ${bgColor2.value})`;
+            postPreview.style.background = bg;
+        }
+
+        postPreview.style.setProperty('--overlay-opacity', overlayOpacity.value / 100);
+        document.getElementById('opacityVal').textContent = overlayOpacity.value;
+
+        const [alignV, alignH] = document.getElementById('textAlign').value.split('|');
+        postPreview.style.alignItems = alignV;
+        postPreview.style.justifyContent = alignH;
+        postPreview.style.textAlign = alignH === 'flex-start' ? 'left' : (alignH === 'flex-end' ? 'right' : 'center');
+
+        if (!text.trim()) {
+            postPreview.textContent = "Your stylish post preview will appear here...";
+            downloadBtn.disabled = true;
+            return;
+        }
+        downloadBtn.disabled = false;
+
+        postPreview.innerHTML = '';
+        const wrapper = document.createElement('div');
+        wrapper.style.display = 'inline';
+        wrapper.style.width = '100%';
+
+        const emojiRegex = /(\p{Emoji_Presentation}|\p{Emoji}\uFE0F|\p{Emoji_Modifier_Base}|\p{Emoji_Component})/u;
+        let parts;
+        if (typeof Intl !== 'undefined' && Intl.Segmenter) {
+            const seg = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+            parts = Array.from(seg.segment(text), s => s.segment);
+        } else {
+            parts = Array.from(text);
+        }
+
+        const chosenFont = document.getElementById('fontFamily').value;
+        // Always prefer the Twemoji Country Flags font if it's available.
+        // Previously we only applied the Twemoji font when the Country Flag Fixer
+        // extension injected its helper function (hasCountryFlagFixerFont()).
+        // Since this page now embeds the Twemoji Country Flags font directly,
+        // we skip the extension check and always prepend the flag font as a fallback.
+        const useFlagFont = true;
+
+        const applyCommonStyles = (node) => {
+            node.style.fontSize = document.getElementById('fontSize').value + 'px';
+            node.style.lineHeight = document.getElementById('lineHeight').value;
+            node.style.letterSpacing = document.getElementById('letterSpacing').value + 'px';
+            node.style.fontWeight = document.getElementById('boldToggle').checked ? 'bold' : 'normal';
+            node.style.fontStyle = document.getElementById('italicToggle').checked ? 'italic' : 'normal';
+            let decor = [];
+            if (document.getElementById('underlineToggle').checked) decor.push('underline');
+            if (document.getElementById('strikeToggle').checked) decor.push('line-through');
+            node.style.textDecoration = decor.join(' ');
+        };
+
+        const createTextNode = (textRun) => {
+            const node = document.createElement('span');
+            node.textContent = textRun;
+            applyCommonStyles(node);
+            node.style.fontFamily = chosenFont;
+            if (rainbowToggle.checked) {
+                node.style.background = 'linear-gradient(to right, red, orange, yellow, green, blue, indigo, violet)';
+                node.style.webkitBackgroundClip = 'text';
+                node.style.webkitTextFillColor = 'transparent';
+            } else if (document.getElementById('textGradType').value !== 'none') {
+                const dir = document.getElementById('textGradType').value === 'vertical' ? '180deg' : '90deg';
+                node.style.background = `linear-gradient(${dir}, ${document.getElementById('textColor').value}, ${document.getElementById('textGradColor2').value})`;
+                node.style.webkitBackgroundClip = 'text';
+                node.style.webkitTextFillColor = 'transparent';
+            } else {
+                node.style.color = document.getElementById('textColor').value;
+                node.style.webkitTextFillColor = 'initial';
+            }
+            return node;
+        };
+
+        const createEmojiNode = (emojiGrapheme) => {
+            const node = document.createElement('span');
+            node.textContent = emojiGrapheme;
+            applyCommonStyles(node);
+            node.className = 'emoji-char';
+            // Always prepend the Twemoji Country Flags font so that country flag
+            // sequences render correctly even when the primary font lacks them.
+            node.style.fontFamily = '"Twemoji Country Flags", ' + chosenFont;
+            return node;
+        };
+
+        let textRun = '';
+        for (const part of parts) {
+            if (!part) continue;
+            if (emojiRegex.test(part)) {
+                if (textRun) { wrapper.appendChild(createTextNode(textRun)); textRun = ''; }
+                wrapper.appendChild(createEmojiNode(part));
+            } else { textRun += part; }
+        }
+        if (textRun) wrapper.appendChild(createTextNode(textRun));
+        
+        postPreview.appendChild(wrapper);
+        // Note: we intentionally do NOT parse emojis with Twemoji here. Twemoji
+        // replaces emoji characters with external <img> elements. These images
+        // originate from a CDN and cause the canvas used by dom‑to‑image to be
+        // "tainted" due to cross‑origin restrictions. A tainted canvas cannot
+        // be exported as a data URL, which is why the "Download PNG Image"
+        // button would silently fail whenever emojis were present. By skipping
+        // Twemoji parsing, we leave emojis as plain text and rely on the
+        // browser's built‑in emoji fonts (e.g. Noto Color Emoji, Segoe UI Emoji).
+        // This ensures the preview still displays emojis, and the canvas
+        // remains untainted so that downloads succeed.
+        // If you require Twemoji styling in the preview, consider preloading
+        // assets locally and assigning the crossorigin="anonymous" attribute to
+        // each image; otherwise keep this disabled.
+    }
+
+    imageUpload.onchange = (e) => {
+        const file = e.target.files[0];
+        if(!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => { 
+            uploadedImage = ev.target.result; 
+            const img = new Image();
+            img.onload = function() {
+                postPreview.style.minHeight = Math.round(postPreview.offsetWidth * (img.height / img.width)) + 'px';
+                updatePreview();
+            };
+            img.src = uploadedImage;
+        };
+        reader.readAsDataURL(file);
+    };
+
+    document.getElementById('resetBg').onclick = () => { 
+        uploadedImage = null; imageUpload.value = ''; postPreview.style.minHeight = '320px'; updatePreview(); 
+    };
+
+    const supportsFlagEmojis = window.supportsFlagEmojis;
+    const hasCountryFlagFixerFont = window.hasCountryFlagFixerFont;
+    const flagsRenderInTextArea = window.flagsRenderInTextArea;
+
+    // Ensure that hasCountryFlagFixerFont() returns true on this page.  The
+    // Country Flag Fixer extension normally defines this function to indicate
+    // that its font has been injected. Because this page embeds the Twemoji
+    // Country Flags font directly, we override it here so that other parts of
+    // the script treat the flag font as available.
+    window.hasCountryFlagFixerFont = function() { return true; };
+
+    window.addEventListener('load', () => {
+        // Always ensure the text area uses the Twemoji Country Flags font so that
+        // users see country flags while typing. We used to rely on the
+        // Country Flag Fixer extension to provide hasCountryFlagFixerFont(), but
+        // now that the font is embedded directly we simply apply it.
+        const ta = document.getElementById('postText');
+        if (ta) {
+            const current = (getComputedStyle(ta).fontFamily || '').trim();
+            ta.style.setProperty('font-family', '"Twemoji Country Flags", ' + (current || 'sans-serif'), 'important');
+            ta.style.setProperty('font-variant-ligatures', 'normal', 'important');
+            ta.style.setProperty('font-feature-settings', '"liga" 1, "clig" 1', 'important');
+        }
+        if (typeof EmojiMart !== 'undefined') {
+            const picker = new EmojiMart.Picker({
+                set: 'facebook', noCountryFlags: false,
+                onEmojiSelect: (emoji) => {
+                    let insert = emoji.native || "";
+                    const start = postText.selectionStart;
+                    postText.value = postText.value.slice(0, start) + insert + postText.value.slice(postText.selectionEnd);
+                    postText.setSelectionRange(start + insert.length, start + insert.length);
+                    postText.focus();
+                    updatePreview();
+                }
+            });
+            document.getElementById('emojiPickerContainer').appendChild(picker);
+        }
+    });
+
+    document.getElementById('emojiToggle').onclick = () => {
+        const el = document.getElementById('emojiPickerContainer');
+        el.style.display = el.style.display === 'block' ? 'none' : 'block';
+        showFlagWarning();
+    };
+
+    downloadBtn.onclick = () => {
+    const originalRadius = postPreview.style.borderRadius;
+
+    // Force square corners for export
+    postPreview.style.borderRadius = '0';
+
+    domtoimage.toPng(postPreview, { quality: 1.0 })
+        .then(dataUrl => {
+            const link = document.createElement('a');
+            link.download = 'stylish-post.png';
+            link.href = dataUrl;
+            link.click();
+        })
+        .finally(() => {
+            // Restore preview styling
+            postPreview.style.borderRadius = originalRadius;
+        });
+};
+
+
+    ['postText', 'bgColor', 'bgColor2', 'bgType', 'fontSize', 'textColor', 'textGradType', 'textGradColor2', 'textAlign', 'fontFamily', 'boldToggle', 'italicToggle', 'underlineToggle', 'strikeToggle', 'lineHeight', 'letterSpacing', 'rainbowToggle', 'overlayOpacity'].forEach(id => {
+        document.getElementById(id).addEventListener('input', updatePreview);
+    });
+
+    function showFlagWarning() {
+        if (document.getElementById('flag-emoji-warning')) return;
+        try {
+            if (localStorage.getItem('flagWarningDontRemind') === '1') return;
+            if (localStorage.getItem('flagWarningDismissed') === '1') return;
+        } catch (e) {}
+
+        if (hasCountryFlagFixerFont()) return; // Already active, skip.
+        if (supportsFlagEmojis() || flagsRenderInTextArea()) return;
+
+        const ua = navigator.userAgent;
+        if (!(ua.indexOf('Windows') >= 0 && (ua.indexOf('Chrome') >= 0 || ua.indexOf('Edg') >= 0))) return;
+
+        const warning = document.createElement('div');
+        warning.id = 'flag-emoji-warning';
+        warning.style.cssText = 'position:fixed; top:20px; left:50%; transform:translateX(-50%); background:#fff3cd; color:#856404; border:1px solid #ffeeba; padding:10px 15px; border-radius:6px; box-shadow:0 4px 6px rgba(0,0,0,0.1); maxWidth:460px; fontSize:14px; zIndex:9999;';
+        warning.innerHTML = '<strong>Flag emojis are not supported in this browser.</strong><br>' +
+            'On Windows, Chromium browsers like Chrome and Edge display two‑letter country codes instead of flag emojis because the system font doesn\'t include flag icons. ' +
+            'To view actual flags in the text window, please install a flag‑emoji extension and make sure that it\'s activated in the browser.';
+        
+        const link = document.createElement('a');
+        link.href = 'https://chromewebstore.google.com/detail/country-flag-fixer/jhcpefjbhmbkgjgipkhndplfbhdecijh';
+        link.target = '_blank'; link.textContent = 'Install Country Flag Fixer';
+        link.style.cssText = 'display:inline-block; marginTop:6px; color:#007bff; textDecoration:underline;';
+        warning.appendChild(document.createElement('br'));
+        warning.appendChild(link);
+
+        const actions = document.createElement('div');
+        actions.style.cssText = 'display:flex; gap:8px; marginTop:8px; alignItems:center;';
+        
+        const dismissBtn = document.createElement('button');
+        dismissBtn.textContent = 'Dismiss';
+        dismissBtn.style.cssText = 'padding:6px 10px; borderRadius:4px; border:1px solid #ffeeba; background:#fff; color:#856404; cursor:pointer;';
+        dismissBtn.onclick = () => warning.remove();
+
+        const dontRemindBtn = document.createElement('button');
+        dontRemindBtn.textContent = "Don't remind me again";
+        dontRemindBtn.style.cssText = 'padding:6px 10px; borderRadius:4px; border:1px solid #856404; background:#856404; color:#fff; cursor:pointer;';
+        dontRemindBtn.onclick = () => { localStorage.setItem('flagWarningDontRemind', '1'); warning.remove(); };
+
+        actions.appendChild(dismissBtn); actions.appendChild(dontRemindBtn);
+        warning.appendChild(actions); document.body.appendChild(warning);
+    }
+    updatePreview();
+</script>
+</body>
+</html>
